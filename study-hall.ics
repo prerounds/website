@@ -1,0 +1,60 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PreRounds//Study Hall//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:PreRounds Study Hall
+BEGIN:VTIMEZONE
+TZID:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:studyhall-thu-am@prerounds.org
+DTSTAMP:20261228T210000Z
+DTSTART;TZID=America/New_York:20261231T090000
+DTEND;TZID=America/New_York:20261231T110000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+SUMMARY:PreRounds Study Hall (morning)
+DESCRIPTION:Free silent study session for future doctors. Cameras on\, micr
+ ophones off\, shared 50/10 focus timer. Doors open 10 minutes early. Join 
+ at https://prerounds.org/study
+LOCATION:https://prerounds.org/study
+URL:https://prerounds.org/study
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PreRounds Study Hall (morning) starts in 15 minutes
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:studyhall-thu-pm@prerounds.org
+DTSTAMP:20261228T210000Z
+DTSTART;TZID=America/New_York:20261231T200000
+DTEND;TZID=America/New_York:20261231T220000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+SUMMARY:PreRounds Study Hall (night)
+DESCRIPTION:Free silent study session for future doctors. Cameras on\, micr
+ ophones off\, shared 50/10 focus timer. Doors open 10 minutes early. Join 
+ at https://prerounds.org/study
+LOCATION:https://prerounds.org/study
+URL:https://prerounds.org/study
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PreRounds Study Hall (night) starts in 15 minutes
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
