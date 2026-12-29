@@ -37,6 +37,7 @@ export async function openRoom(join, options = {}) {
   const mine = S;
   try {
     await call.microphone.disable();
+    if (options.cameraOff) await call.camera.disable();
     // A brand-new room can take a moment to appear at the video service, so try a few times.
     for (let attempt = 1; ; attempt++) {
       try { await call.join({ create: false }); break; }
@@ -118,10 +119,26 @@ async function beat() {
   renderTiles(mine.call.state.participants);
 }
 
+// The video library can announce a change while we are still drawing the last one (binding a video
+// element does this). Never draw twice at once: finish the current pass, then draw the newest list.
+let drawing = false;
+let queued = null;
 function renderTiles(participants) {
+  if (drawing) { queued = participants; return; }
+  drawing = true;
+  try {
+    drawTiles(participants);
+    for (let i = 0; queued && i < 20; i++) { const next = queued; queued = null; drawTiles(next); }
+  } finally {
+    drawing = false;
+    queued = null;
+  }
+}
+
+function drawTiles(participants) {
   const mine = S;
   if (!mine) return;
-  const { call, join, floor } = mine;
+  const { call, floor } = mine;
   const seen = new Set();
   let shown = 0;
   for (const p of participants) {
@@ -138,17 +155,18 @@ function renderTiles(participants) {
         <span class="nm"><span class="nm-text"></span><span class="nm-badge" title="Founding member" hidden>★</span><span class="nm-stage" hidden></span></span>
         <span class="sh-tile-goal" hidden></span>
         <div class="sh-tile-actions"></div>`;
-      const unbind = [call.bindVideoElement(tile.querySelector("video"), p.sessionId, "videoTrack")];
+      // Register the tile first, then connect the video, so a change announced mid-way finds it.
+      entry = { el: tile, unbind: [] };
+      mine.tiles.set(p.sessionId, entry);
+      if (p.isLocalParticipant) el.tiles.prepend(tile); else el.tiles.append(tile);
+      if (!p.isLocalParticipant) addActions(tile, p);
+      entry.unbind.push(call.bindVideoElement(tile.querySelector("video"), p.sessionId, "videoTrack"));
       if (!p.isLocalParticipant && floor.mic !== "never") {
         const audio = document.createElement("audio");
         audio.autoplay = true;
         tile.append(audio);
-        unbind.push(call.bindAudioElement(audio, p.sessionId));
+        entry.unbind.push(call.bindAudioElement(audio, p.sessionId));
       }
-      entry = { el: tile, unbind };
-      mine.tiles.set(p.sessionId, entry);
-      if (p.isLocalParticipant) el.tiles.prepend(tile); else el.tiles.append(tile);
-      if (!p.isLocalParticipant) addActions(tile, p);
     }
     const mate = mine.mates.get(p.userId);
     const name = mate?.name || p.name || "Member";
@@ -172,7 +190,11 @@ function renderTiles(participants) {
     }
   }
   for (const [id, entry] of mine.tiles) {
-    if (!seen.has(id)) { entry.unbind.forEach((u) => u?.()); entry.el.remove(); mine.tiles.delete(id); }
+    if (!seen.has(id)) {
+      mine.tiles.delete(id);
+      entry.el.remove();
+      entry.unbind.forEach((u) => { try { u?.(); } catch { /* ignore */ } });
+    }
   }
   // Someone new sat down: fetch their name, stage and goal right away instead of waiting for the next beat.
   if (participants.some((p) => !p.isLocalParticipant && !mine.mates.has(p.userId) && !mine.hidden.has(p.userId)) && Date.now() - (mine.lastLookup || 0) > 3000) {
@@ -352,8 +374,9 @@ async function teardown(mine) {
   clearInterval(mine.beats);
   clearTimeout(goalTimer);
   mine.unsub.forEach((u) => { try { u.unsubscribe?.(); } catch { /* ignore */ } });
-  for (const entry of mine.tiles.values()) { entry.unbind.forEach((u) => u?.()); entry.el.remove(); }
+  for (const entry of mine.tiles.values()) { entry.el.remove(); entry.unbind.forEach((u) => { try { u?.(); } catch { /* ignore */ } }); }
   mine.tiles.clear();
+  el.tiles.replaceChildren();
   try { if (mine.call.state.callingState !== "left") await mine.call.leave(); } catch { /* ignore */ }
   try { await mine.client.disconnectUser(); } catch { /* ignore */ }
   if (S === mine) S = null;
