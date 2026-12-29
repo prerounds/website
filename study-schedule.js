@@ -7,6 +7,16 @@ export const SESSIONS = [
   { day: 4, start: "20:00", end: "22:00", label: "Thursday night" },
 ];
 
+// The three floors (drop-in tables). null means open every day, around the clock.
+// To limit the hours, use Eastern times like { start: "06:00", end: "24:00" }.
+export const FLOOR_HOURS = null;
+
+export const FLOORS = [
+  { id: "quiet", level: 3, name: "Quiet floor", short: "Quiet", blurb: "Cameras on, microphones off. Silent, focused work.", mic: "never" },
+  { id: "collab", level: 2, name: "Collaborative floor", short: "Collaborative", blurb: "Brief check-ins and quick questions between blocks.", mic: "checkin" },
+  { id: "social", level: 1, name: "Social floor", short: "Social", blurb: "Conversation on breaks, focused study in between.", mic: "breaks" },
+];
+
 // Doors open this many minutes before a session starts.
 export const EARLY_MINUTES = 10;
 
@@ -29,6 +39,25 @@ export function easternNow(date = new Date()) {
   const get = (type) => parts.find((p) => p.type === type).value;
   const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
   return { day, minutes: Number(get("hour")) * 60 + Number(get("minute")) };
+}
+
+// Are the floors open at this moment?
+export function floorsOpen(date = new Date()) {
+  if (!FLOOR_HOURS) return true;
+  const { minutes } = easternNow(date);
+  return minutes >= toMinutes(FLOOR_HOURS.start) && minutes < toMinutes(FLOOR_HOURS.end);
+}
+
+// Every room runs on the same rhythm: 50 minutes of focus, then a 10-minute break.
+// Floors follow the clock (focus from :00 to :50). Booked rooms count from their start time.
+// Returns { phase: "focus" | "break" | "soon", secondsLeft, checkin } for a moment in time.
+export function rhythm(nowMs = Date.now(), anchorMs = 0) {
+  const secs = Math.floor((nowMs - anchorMs) / 1000);
+  if (secs < 0) return { phase: "soon", secondsLeft: -secs, checkin: true };
+  const inCycle = secs % 3600;
+  return inCycle < 3000
+    ? { phase: "focus", secondsLeft: 3000 - inCycle, checkin: inCycle < 120 }
+    : { phase: "break", secondsLeft: 3600 - inCycle, checkin: false };
 }
 
 // The session that is open right now (including the early-entry window), or null.

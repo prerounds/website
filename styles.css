@@ -73,6 +73,9 @@ input:focus, select:focus { border-color: var(--orchid); outline: none; box-shad
 /* Header */
 .site-header { padding: 22px 0; }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.header-nav { display: flex; align-items: center; gap: 18px; }
+.header-link { font-family: var(--display); font-weight: 800; font-size: 1rem; color: var(--ink); text-decoration: none; }
+.header-link:hover { text-decoration: underline; }
 .brand img { height: 54px; width: auto; }
 
 /* Hero */

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Rooms | PreRounds</title>
+<meta name="description" content="Sign in to sit down on a floor, book a study room, and track your hours with other future doctors. Free, with no card.">
+<meta name="theme-color" content="#2B2340">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://prerounds.org/rooms">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/study.css">
+<link rel="stylesheet" href="/rooms.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="/" class="brand" aria-label="PreRounds home"><img src="/logo.svg" alt="PreRounds" width="168" height="42"></a>
+    <p class="rm-account" data-account hidden><span data-who></span> · <button type="button" class="linklike" data-signout>Sign out</button></p>
+  </div>
+</header>
+<main id="main" class="page study-page rooms-page">
+  <div class="wrap">
+
+    <section data-view="loading" class="rm-loading" aria-live="polite"><p>Opening the doors…</p></section>
+
+    <!-- Not signed in -->
+    <section data-view="signed-out" class="sh-intro" hidden>
+      <p class="launch-pill"><span class="dot" aria-hidden="true"></span>Members</p>
+      <h1>Your study rooms.</h1>
+      <p class="page-lede">Sign in to sit down on a floor, book a room, and keep track of your hours. Free, with no card, ever.</p>
+      <div class="sh-card sh-access">
+        <h2>Sign in or join</h2>
+        <form class="sh-form" data-signin novalidate>
+          <label class="visually-hidden" for="rm-email">Email</label>
+          <input id="rm-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+          <button class="btn" type="submit">Email me a sign-in link</button>
+        </form>
+        <p class="form-note" data-signin-note role="status" aria-live="polite">No password and no card. New here? The same link creates your membership.</p>
+      </div>
+      <ul class="rm-points">
+        <li><strong>Three floors.</strong> Quiet, Collaborative, and Social, with drop-in tables of up to six.</li>
+        <li><strong>Study rooms.</strong> Book a 1-on-1, a pod, or a group, and we match you by time, format, floor, and stage.</li>
+        <li><strong>Your progress.</strong> Hours and goals are logged for you, week to week.</li>
+      </ul>
+    </section>
+
+    <!-- First visit: name and rules -->
+    <section data-view="onboard" class="sh-intro" hidden>
+      <p class="launch-pill"><span class="dot" aria-hidden="true"></span>Welcome</p>
+      <h1>Set up your seat.</h1>
+      <p class="page-lede">Two quick things before you sit down.</p>
+      <div class="sh-card sh-access">
+        <form class="sh-form sh-join" data-onboard novalidate>
+          <label for="ob-name">Name shown in rooms</label>
+          <input id="ob-name" name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="First name" required>
+          <label for="ob-stage">Where you are now <span class="opt">(optional)</span></label>
+          <div class="select-wrap"><select id="ob-stage" name="stage">
+              <option value="">Select one</option>
+              <option value="undergrad">Undergraduate</option>
+              <option value="postbacc">Post-bacc</option>
+              <option value="grad">Master's or graduate program</option>
+              <option value="gap_year">Gap year</option>
+              <option value="applying">Applying to medical school</option>
+              <option value="other">Other</option>
+          </select></div>
+          <label class="sh-check"><input type="checkbox" name="agree" required><span>I'm 18 or older and I agree to the <a href="/terms" target="_blank" rel="noopener">community rules</a>.</span></label>
+          <button class="btn" type="submit">Continue</button>
+          <p class="form-note" data-onboard-note role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Signed in -->
+    <section data-view="lobby" class="rm-lobby" hidden>
+      <div class="rm-hello">
+        <div>
+          <h1 data-hello>Welcome back.</h1>
+          <p class="rm-chips" data-chips></p>
+        </div>
+        <div class="rm-tabs" role="tablist" aria-label="Sections">
+          <button type="button" role="tab" data-tab="study" aria-selected="true">Study</button>
+          <button type="button" role="tab" data-tab="progress" aria-selected="false">Progress</button>
+          <button type="button" role="tab" data-tab="profile" aria-selected="false">Profile</button>
+          <button type="button" role="tab" data-tab="host" aria-selected="false" hidden>Host</button>
+        </div>
+      </div>
+      <p class="rm-banner" data-banner hidden role="status"></p>
+
+      <!-- Study -->
+      <div data-panel="study">
+        <div class="rm-hall" data-hall>
+          <div>
+            <h2>Founding Study Hall</h2>
+            <p>Hosted every Thursday, 9–11 AM and 8–10 PM ET, on the Quiet floor.</p>
+            <p class="rm-hall-status" data-hall-status></p>
+          </div>
+          <button type="button" class="btn btn-light" data-hall-enter>Enter the Study Hall</button>
+        </div>
+
+        <div class="rm-section-head">
+          <h2>Floor directory</h2>
+          <p data-floor-hours>Open every day, around the clock. Sit down at a table of up to six.</p>
+        </div>
+        <ol class="rm-floors" data-floors></ol>
+
+        <div class="rm-section-head">
+          <h2>Study rooms</h2>
+          <p>Book a time, and we match you with members who booked the same time, format, and floor. Or open a private room for people you know.</p>
+        </div>
+        <div class="rm-rooms-grid">
+          <div class="sh-card">
+            <h3>Your rooms</h3>
+            <ul class="rm-list" data-my-rooms></ul>
+            <p class="rm-none" data-my-rooms-none>No rooms booked yet.</p>
+            <h3 class="rm-gap">Rooms with a free seat</h3>
+            <ul class="rm-list" data-open-rooms></ul>
+            <p class="rm-none" data-open-rooms-none>None right now. Book a time and others can join you.</p>
+            <form class="rm-code" data-code novalidate>
+              <label for="rm-code">Have a room code?</label>
+              <div class="rm-code-row">
+                <input id="rm-code" name="code" type="text" maxlength="12" autocomplete="off" placeholder="Room code">
+                <button class="btn btn-small" type="submit">Join</button>
+              </div>
+              <p class="form-note" data-code-note role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <form class="sh-card rm-book" data-book novalidate>
+            <h3>Book a room</h3>
+            <fieldset>
+              <legend>Format</legend>
+              <div class="chips">
+                <label><input type="radio" name="kind" value="partner" checked><span>1-on-1</span></label>
+                <label><input type="radio" name="kind" value="pod"><span>Pod of 2–4</span></label>
+                <label><input type="radio" name="kind" value="group"><span>Group of 5–6</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Floor</legend>
+              <div class="chips">
+                <label><input type="radio" name="floor" value="quiet" checked><span>Quiet</span></label>
+                <label><input type="radio" name="floor" value="collab"><span>Collaborative</span></label>
+                <label><input type="radio" name="floor" value="social"><span>Social</span></label>
+              </div>
+            </fieldset>
+            <div class="rm-when">
+              <div><label for="bk-day">Day</label><div class="select-wrap"><select id="bk-day" name="day"></select></div></div>
+              <div><label for="bk-time">Start</label><div class="select-wrap"><select id="bk-time" name="time"></select></div></div>
+              <div><label for="bk-len">Length</label><div class="select-wrap"><select id="bk-len" name="minutes"><option value="60">1 hour</option><option value="120">2 hours</option></select></div></div>
+            </div>
+            <p class="rm-tz" data-tz></p>
+            <label class="sh-check" data-same-wrap><input type="checkbox" name="same"><span>Match me only with members of my own gender.</span></label>
+            <label class="sh-check"><input type="checkbox" name="private"><span>Make it a private room. Only people with the code can join.</span></label>
+            <div data-title-wrap hidden>
+              <label for="bk-title">Room name <span class="opt">(optional)</span></label>
+              <input id="bk-title" name="room_title" type="text" maxlength="40" placeholder="e.g. Sunday CARS pod">
+            </div>
+            <button class="btn" type="submit">Book this room</button>
+            <p class="form-note" data-book-note role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div data-panel="progress" hidden>
+        <ul class="rm-stats" data-stats></ul>
+        <div class="rm-rooms-grid">
+          <div class="sh-card">
+            <h3>Hours by week</h3>
+            <div class="rm-chart" data-chart role="img" aria-label="Hours studied in each of the last eight weeks"></div>
+          </div>
+          <div class="sh-card">
+            <h3>Recent sessions</h3>
+            <ul class="rm-list" data-recent></ul>
+            <p class="rm-none" data-recent-none>Your sessions will appear here after you sit down for the first time.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div data-panel="profile" hidden>
+        <div class="rm-rooms-grid">
+          <form class="sh-card rm-profile" data-profile novalidate>
+            <h3>Your profile <span class="rm-founding" data-founding hidden>★ Founding member</span></h3>
+            <label for="pf-name">Name shown in rooms</label>
+            <input id="pf-name" name="name" type="text" maxlength="40" autocomplete="given-name" required>
+            <label for="pf-stage">Where you are now</label>
+            <div class="select-wrap"><select id="pf-stage" name="stage">
+              <option value="">Select one</option>
+              <option value="undergrad">Undergraduate</option>
+              <option value="postbacc">Post-bacc</option>
+              <option value="grad">Master's or graduate program</option>
+              <option value="gap_year">Gap year</option>
+              <option value="applying">Applying to medical school</option>
+              <option value="other">Other</option>
+            </select></div>
+            <fieldset>
+              <legend>Noise level</legend>
+              <div class="chips">
+                <label><input type="radio" name="noise" value="quiet"><span>Silent</span></label>
+                <label><input type="radio" name="noise" value="collab"><span>Some chat</span></label>
+                <label><input type="radio" name="noise" value="social"><span>Social on breaks</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Format</legend>
+              <div class="chips">
+                <label><input type="radio" name="format" value="partner"><span>1-on-1</span></label>
+                <label><input type="radio" name="format" value="pod"><span>Pod of 2–4</span></label>
+                <label><input type="radio" name="format" value="group"><span>Group of 5–6</span></label>
+                <label><input type="radio" name="format" value="table"><span>Drop-in tables</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>When you study <span class="opt">Pick any</span></legend>
+              <div class="chips">
+                <label><input type="checkbox" name="hours" value="early"><span>Early morning</span></label>
+                <label><input type="checkbox" name="hours" value="day"><span>Daytime</span></label>
+                <label><input type="checkbox" name="hours" value="evening"><span>Evening</span></label>
+                <label><input type="checkbox" name="hours" value="late"><span>Late night</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Who you're matched with <span class="opt">Private to you</span></legend>
+              <div class="chips">
+                <label><input type="radio" name="match" value="anyone"><span>Anyone</span></label>
+                <label><input type="radio" name="match" value="same"><span>Same gender only</span></label>
+              </div>
+            </fieldset>
+            <label for="pf-gender">Your gender <span class="opt">(optional)</span></label>
+            <div class="select-wrap"><select id="pf-gender" name="gender">
+              <option value="">Prefer not to say</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="nonbinary">Non-binary</option>
+            </select></div>
+            <p class="rm-hint">Used only for same-gender matching. It is never shown to anyone.</p>
+            <button class="btn" type="submit">Save</button>
+            <p class="form-note" data-profile-note role="status" aria-live="polite"></p>
+          </form>
+          <div class="sh-card">
+            <h3>Blocked members</h3>
+            <ul class="rm-list" data-blocks></ul>
+            <p class="rm-none" data-blocks-none>You haven't blocked anyone. Members you block are never seated or matched with you.</p>
+            <h3 class="rm-gap">Your account</h3>
+            <p class="rm-hint">Signed in as <span data-email></span>. To delete your account and your study history, email <a href="mailto:hello@prerounds.org?subject=Delete%20my%20account">hello@prerounds.org</a> from this address.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Host -->
+      <div data-panel="host" hidden>
+        <ul class="rm-stats" data-host-stats></ul>
+        <div class="sh-card">
+          <h3>Reports from the last 30 days</h3>
+          <ul class="rm-list" data-host-reports></ul>
+          <p class="rm-none" data-host-reports-none>No reports.</p>
+          <h3 class="rm-gap">Paused accounts</h3>
+          <ul class="rm-list" data-host-paused></ul>
+          <p class="rm-none" data-host-paused-none>No one is paused.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The room -->
+    <section class="sh-room" id="room" hidden aria-label="Study room">
+      <div class="sh-room-bar">
+        <span class="room-name"><i></i><span data-room-name>Quiet floor</span></span>
+        <span class="sh-block" data-block>Focus block</span>
+        <span class="room-timer" data-block-timer>50:00</span>
+      </div>
+      <p class="rm-rule" data-room-rule></p>
+      <div class="sh-goal">
+        <label for="rm-goal">Today's goal</label>
+        <input id="rm-goal" type="text" maxlength="80" placeholder="e.g. Finish 2 CARS passages" data-goal>
+        <button type="button" class="goal-toggle" data-goal-done aria-pressed="false">Mark done</button>
+      </div>
+      <div class="sh-tiles" data-tiles></div>
+      <p class="sh-empty" data-empty hidden></p>
+      <div class="sh-controls">
+        <button type="button" class="sh-btn" data-camera aria-pressed="true">Turn camera off</button>
+        <button type="button" class="sh-btn" data-mic aria-pressed="false" hidden>Unmute</button>
+        <span class="sh-mic" data-mic-note>Microphone off (Quiet floor)</span>
+        <button type="button" class="sh-btn sh-ghost" data-move hidden>Move tables</button>
+        <button type="button" class="sh-btn sh-leave" data-leave>Leave</button>
+      </div>
+      <div class="sh-report" data-report-panel hidden>
+        <p>Report <strong data-report-name></strong></p>
+        <select data-report-reason aria-label="Reason">
+          <option value="Inappropriate camera or behavior">Inappropriate camera or behavior</option>
+          <option value="Harassment">Harassment</option>
+          <option value="Recording or screenshots">Recording or screenshots</option>
+          <option value="Spam or advertising">Spam or advertising</option>
+          <option value="Something else">Something else</option>
+        </select>
+        <label class="sh-check"><input type="checkbox" data-report-block checked><span>Also block this member, so we are never seated or matched together.</span></label>
+        <div class="sh-report-actions">
+          <button type="button" class="sh-btn" data-report-send>Send report</button>
+          <button type="button" class="sh-btn sh-ghost" data-report-cancel>Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before sitting down -->
+    <dialog class="rm-dialog" data-sit aria-labelledby="sit-title">
+      <form method="dialog" data-sit-form novalidate>
+        <h2 id="sit-title" data-sit-title>Sit down</h2>
+        <p class="rm-dialog-rule" data-sit-rule></p>
+        <label for="sit-goal">Your goal for this session <span class="opt">(optional)</span></label>
+        <input id="sit-goal" name="goal" type="text" maxlength="80" placeholder="e.g. Finish 2 CARS passages">
+        <p class="rm-hint">The people at your table can see your goal.</p>
+        <p class="sh-assure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span><strong>Your session is private.</strong> Our servers verify your sign-in and issue you a private pass for this room only. Only the members in the room can see your camera. Video is encrypted and never recorded, and you can turn your camera off or leave anytime.</span></p>
+        <div class="rm-dialog-actions">
+          <button class="btn" type="submit" value="go" data-sit-go>Sit down</button>
+          <button class="btn btn-outline" type="button" data-sit-cancel>Not now</button>
+        </div>
+        <p class="form-note" data-sit-note role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <p class="sh-toast" data-toast role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-row">
+      <img src="/logo.svg" alt="PreRounds" width="128" height="32">
+      <nav aria-label="Site">
+        <a href="/rooms">Study rooms</a>
+        <a href="/study">Study Hall</a>
+        <a href="/contact">Contact</a>
+        <a href="/faq">FAQ</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <nav aria-label="Social" class="social">
+        <a href="https://www.instagram.com/pre.rounds/" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@pre.rounds" rel="noopener">TikTok</a>
+        <a href="mailto:hello@prerounds.org">hello@prerounds.org</a>
+        <a href="tel:+13018428929">(301) 842-8929</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <p>PreRounds is an independent, student-founded and student-led organization based in Baltimore, Maryland. PreRounds is not affiliated with, sponsored by, or endorsed by the Association of American Medical Colleges (“AAMC”), the American Medical College Application Service (“AMCAS”), or any medical school or academic institution. MCAT® and AMCAS® are registered trademarks of the AAMC. All other trademarks are the property of their respective owners.</p>
+      <p>The services offered by PreRounds are limited to virtual study environments provided for general educational purposes. Nothing on this website constitutes medical, legal, or other professional advice, admissions consulting, or a representation or guarantee of any examination result or admission outcome. Use of this website and its services is subject to the PreRounds <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <p>Legal inquiries and notices may be directed to <a href="mailto:hello@prerounds.org?subject=Legal%20inquiry">hello@prerounds.org</a> or <a href="tel:+13018428929">(301) 842-8929</a>.</p>
+      <p class="rights">© <span id="yr">2026</span> PreRounds. All rights reserved.<span> · Baltimore, Maryland</span></p>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/rooms.js"></script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>(function(){var y=new Date().getFullYear(),e=document.getElementById("yr");if(e&&y>2026)e.textContent="2026–"+y;})();</script>
+</body>
+</html>

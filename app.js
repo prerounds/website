@@ -1,4 +1,5 @@
-// PreRounds waitlist: inserts into Supabase (insert-only access; the list can't be read from here).
+// PreRounds sign-up: saves the sign-up in Supabase (insert-only access; the list can't be read from here)
+// and emails a sign-in link.
 const SUPABASE_URL = "https://chhkoajmaxjweugakhzm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Oj-bEfguqOrt-5N-9pILLw_jhTFdI2r"; // public, insert-only key
 
@@ -32,6 +33,20 @@ function renderPrefs() {
 }
 if (builder) builder.addEventListener("change", renderPrefs);
 
+// Email the visitor a sign-in link, so joining leads straight into the study rooms.
+async function sendSignInLink(email) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(`${location.origin}/rooms`)}`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, create_user: true, data: {}, gotrue_meta_security: {} }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 function setNote(form, text, kind) {
   const note = form.querySelector(".form-note");
   note.textContent = text;
@@ -48,7 +63,7 @@ document.querySelectorAll("form.waitlist").forEach((form) => {
     const button = form.querySelector("button[type=submit]");
 
     // Bots fill the hidden field; quietly accept and do nothing.
-    if (form.elements.website.value) { setNote(form, "You're on the list.", "is-success"); return; }
+    if (form.elements.website.value) { setNote(form, "You're in. Check your email for your sign-in link.", "is-success"); return; }
 
     email.removeAttribute("aria-invalid");
     stage.removeAttribute("aria-invalid");
@@ -76,15 +91,15 @@ document.querySelectorAll("form.waitlist").forEach((form) => {
         headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify(body),
       });
-      if (res.status === 201) {
+      if (res.status === 201 || res.status === 409) {
+        const sent = await sendSignInLink(emailValue);
+        const lead = res.status === 409 ? "Welcome back." : form.hasAttribute("data-prefs") ? "Your preferences are saved." : "You're in.";
         form.reset();
-        setNote(form, form.hasAttribute("data-prefs")
-          ? "Your spot and preferences are saved. We'll email you when early access opens."
-          : "You're on the list. We'll email you when early access opens.", "is-success");
-      } else if (res.status === 409) {
-        setNote(form, "This email is already on the waitlist.", "is-success");
+        setNote(form, sent
+          ? `${lead} Check ${emailValue} for your sign-in link.`
+          : `${lead} Sign in any time at prerounds.org/rooms.`, "is-success");
       } else {
-        setNote(form, "Couldn't join the waitlist. Try again in a moment, or email hello@prerounds.org.", "is-error");
+        setNote(form, "Couldn't sign you up. Try again in a moment, or email hello@prerounds.org.", "is-error");
       }
     } catch {
       setNote(form, "Couldn't reach the server. Check your connection and try again.", "is-error");

@@ -35,6 +35,7 @@
           <h2>When</h2>
           <ul class="sh-sessions" data-sessions><li>Thursdays, 9 AM–11 AM ET</li><li>Thursdays, 8 PM–10 PM ET</li></ul>
           <p class="sh-status" data-status>Doors open 10 minutes early.</p>
+          <p class="sh-any">Can't make Thursday? The floors are open every day. <a href="/rooms">Sit down any time</a>.</p>
           <div class="sh-cal" aria-label="Add the Study Hall to your calendar">
             <span class="sh-cal-label">Add to your calendar</span>
             <a class="sh-cal-btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=PreRounds+Study+Hall+%28morning%29&amp;dates=20261231T090000%2F20261231T110000&amp;ctz=America%2FNew_York&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DTH&amp;details=Free+silent+study+session+for+future+doctors.+Cameras+on%2C+microphones+off%2C+shared+50%2F10+focus+timer.+Doors+open+10+minutes+early.+Join+at+https%3A%2F%2Fprerounds.org%2Fstudy&amp;location=https%3A%2F%2Fprerounds.org%2Fstudy" target="_blank" rel="noopener">Google: morning</a>
@@ -85,15 +86,11 @@
             <p class="sh-who"><span data-who></span> · <button type="button" class="linklike" data-signout>Sign out</button></p>
           </div>
           <div class="sh-signed-grid">
-            <form class="sh-form sh-join" data-join novalidate>
-              <label for="sh-name">Name shown in the room</label>
-              <input id="sh-name" name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="First name" required>
-              <label for="sh-join-goal">Your goal for this session <span class="opt">(optional)</span></label>
-              <input id="sh-join-goal" name="goal" type="text" maxlength="80" placeholder="e.g. Finish 2 CARS passages">
-              <label class="sh-check"><input type="checkbox" name="agree" required><span>I'm 18 or older and I agree to the <a href="/terms" target="_blank" rel="noopener">community rules</a>.</span></label>
-              <button class="btn" type="submit" data-join-button>Enter the Study Hall</button>
-              <p class="form-note" data-join-note role="status" aria-live="polite"></p>
-            </form>
+            <div class="sh-enter">
+              <p class="sh-enter-status" data-enter-status></p>
+              <a class="btn" href="/rooms?go=hall" data-enter>Enter the Study Hall</a>
+              <p class="form-note">You'll set your goal and sit down on the next screen. Between Thursdays, the <a href="/rooms">three floors</a> are open every day.</p>
+            </div>
             <p class="sh-assure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span><strong>Your session is private.</strong> Our servers verify your sign-in and issue you a private pass for this session only. Only members in the room can see your camera. Video is encrypted and never recorded, and you can turn your camera off or leave anytime.</span></p>
           </div>
           <div class="sh-remind">
@@ -113,41 +110,6 @@
         </ul>
       </div>
     </section>
-
-    <section class="sh-room" id="sh-room" hidden aria-label="Study Hall room">
-      <div class="sh-room-bar">
-        <span class="room-name"><i></i>Quiet floor · Founding Study Hall</span>
-        <span class="sh-block" data-block>Focus block</span>
-        <span class="room-timer" data-block-timer>50:00</span>
-      </div>
-      <div class="sh-goal">
-        <label for="sh-goal-input">Today's goal</label>
-        <input id="sh-goal-input" type="text" maxlength="80" placeholder="e.g. Finish 2 CARS passages" data-goal>
-        <button type="button" class="goal-toggle" data-goal-done aria-pressed="false">Mark done</button>
-      </div>
-      <div class="sh-tiles" data-tiles></div>
-      <p class="sh-empty" data-empty hidden>You're the first one here. Others will appear as they join.</p>
-      <div class="sh-controls">
-        <button type="button" class="sh-btn" data-camera aria-pressed="true">Turn camera off</button>
-        <span class="sh-mic">Microphone off (Quiet floor)</span>
-        <button type="button" class="sh-btn sh-leave" data-leave>Leave</button>
-      </div>
-      <div class="sh-report" data-report-panel hidden>
-        <p>Report <strong data-report-name></strong></p>
-        <select data-report-reason>
-          <option value="Inappropriate camera or behavior">Inappropriate camera or behavior</option>
-          <option value="Harassment">Harassment</option>
-          <option value="Recording or screenshots">Recording or screenshots</option>
-          <option value="Spam or advertising">Spam or advertising</option>
-          <option value="Something else">Something else</option>
-        </select>
-        <div class="sh-report-actions">
-          <button type="button" class="sh-btn" data-report-send>Send report</button>
-          <button type="button" class="sh-btn sh-ghost" data-report-cancel>Cancel</button>
-        </div>
-      </div>
-      <p class="sh-toast" data-toast role="status" aria-live="polite"></p>
-    </section>
   </div>
 </main>
 
@@ -156,6 +118,7 @@
     <div class="footer-row">
       <img src="/logo.svg" alt="PreRounds" width="128" height="32">
       <nav aria-label="Site">
+        <a href="/rooms">Study rooms</a>
         <a href="/study">Study Hall</a>
         <a href="/contact">Contact</a>
         <a href="/faq">FAQ</a>

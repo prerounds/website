@@ -124,3 +124,8 @@
   .sh-room { padding: 12px; border-radius: 18px; }
   .sh-tile-actions button { font-size: .7rem; padding: 4px 8px; }
 }
+
+.sh-enter { display: grid; gap: 10px; justify-items: start; align-content: start; }
+.sh-enter-status { font-family: var(--display); font-weight: 700; color: var(--ink); }
+.sh-enter .form-note { margin-top: 0; }
+.sh-any { margin-top: 10px; font-size: .98rem; color: var(--ink-soft); }
