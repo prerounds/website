@@ -333,9 +333,12 @@ function buildTimes() {
     if (t.getTime() < now.getTime() - 5 * 60000) continue;
     options.push(`<option value="${t.toISOString()}">${esc(fmtTime(t))}</option>`);
   }
+  const before = $("#bk-time").selectedOptions[0]?.textContent;
   $("#bk-time").innerHTML = options.join("");
-  // Default to a start that leaves a little time to get ready.
-  const pick = [...$("#bk-time").options].find((o) => new Date(o.value).getTime() > now.getTime() + 10 * 60000);
+  // Keep the time of day already chosen; otherwise start soon today, or at 9 AM on a later day.
+  const all = [...$("#bk-time").options];
+  const pick = all.find((o) => before && o.textContent === before)
+    || (offset === 0 ? all.find((o) => new Date(o.value).getTime() > now.getTime() + 10 * 60000) : all.find((o) => new Date(o.value).getHours() === 9));
   if (pick) pick.selected = true;
 }
 $("#bk-day").addEventListener("change", buildTimes);
