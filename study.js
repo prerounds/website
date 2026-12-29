@@ -223,7 +223,23 @@ async function enterRoom() {
 }
 
 // ---------- Tiles ----------
+// The video library can announce a change while the last one is still being drawn (connecting a video
+// element does this). Never draw twice at once: finish the current pass, then draw the newest list.
+let drawing = false;
+let queued = null;
 function renderTiles(participants) {
+  if (drawing) { queued = participants; return; }
+  drawing = true;
+  try {
+    drawTiles(participants);
+    for (let i = 0; queued && i < 20; i++) { const next = queued; queued = null; drawTiles(next); }
+  } finally {
+    drawing = false;
+    queued = null;
+  }
+}
+
+function drawTiles(participants) {
   const seen = new Set();
   for (const p of participants) {
     seen.add(p.sessionId);
@@ -237,11 +253,11 @@ function renderTiles(participants) {
         <span class="nm"></span>
         <span class="sh-tile-goal" hidden></span>
         <div class="sh-tile-actions"></div>`;
-      const video = el.querySelector("video");
-      const unbind = call.bindVideoElement(video, p.sessionId, "videoTrack");
-      entry = { el, unbind };
+      // Register the tile first, then connect the video, so a change announced mid-way finds it.
+      entry = { el, unbind: null };
       tileMap.set(p.sessionId, entry);
       if (p.isLocalParticipant) tiles.prepend(el); else tiles.append(el);
+      entry.unbind = call.bindVideoElement(el.querySelector("video"), p.sessionId, "videoTrack");
 
       if (!p.isLocalParticipant) {
         const actions = el.querySelector(".sh-tile-actions");
