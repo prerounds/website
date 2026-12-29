@@ -3,6 +3,9 @@
 const SUPABASE_URL = "https://chhkoajmaxjweugakhzm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Oj-bEfguqOrt-5N-9pILLw_jhTFdI2r"; // public, insert-only key
 
+// If a sign-in link ever lands on this page instead of the study rooms, pass it along.
+if (/[#&]access_token=/.test(location.hash)) location.replace(`/rooms${location.hash}`);
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 // Remember which ad or link brought the visitor (e.g. ?utm_source=instagram&utm_campaign=launch).
