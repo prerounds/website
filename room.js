@@ -360,10 +360,13 @@ async function removed() {
   const mine = S;
   if (!mine || mine.leaving) return;
   if (mine.room.kind !== "table") return exitRoom("You're no longer in that room.");
+  mine.leaving = true;
+  // If the account was paused, say so instead of looking for another table.
+  const profile = await rpc("my_profile").catch(() => null);
+  if (profile?.suspended_until) return exitRoom("Your account is paused while we review a report. Email hello@prerounds.org if you think this is a mistake.");
   const recent = mine.moves.filter((t) => Date.now() - t < 120000);
   if (recent.length >= 2) return exitRoom("You've left the table. You can sit down again from the floor directory.");
   mine.moves.push(Date.now());
-  mine.leaving = true;
   try { await reseat("You've been moved to another table."); }
   catch (err) { S = mine; mine.leaving = false; await exitRoom(err.message); }
 }
