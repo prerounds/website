@@ -37,7 +37,14 @@ export async function openRoom(join, options = {}) {
   const mine = S;
   try {
     await call.microphone.disable();
-    await call.join({ create: false });
+    // A brand-new room can take a moment to appear at the video service, so try a few times.
+    for (let attempt = 1; ; attempt++) {
+      try { await call.join({ create: false }); break; }
+      catch (err) {
+        if (attempt >= 3 || /full|limit|participants|blocked/i.test(err?.message || "")) throw err;
+        await new Promise((r) => setTimeout(r, 1200 * attempt));
+      }
+    }
   } catch (err) {
     S = null;
     try { await client.disconnectUser(); } catch { /* ignore */ }

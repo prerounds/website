@@ -126,7 +126,7 @@ function showLobby() {
 function renderHello() {
   const h = new Date().getHours();
   const part = h < 5 ? "Welcome back" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  $("[data-hello]").textContent = `${part}, ${me.name}.`;
+  $("[data-hello]").textContent = `${part}, ${me.name}${/[.!?]$/.test(me.name) ? "" : "."}`;
   const chips = [];
   if (me.founding) chips.push('<span class="is-founding">★ Founding member</span>');
   if (progress?.streak > 0) chips.push(`<span>${progress.streak}-day streak</span>`);

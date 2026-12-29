@@ -52,9 +52,23 @@ async function ensureRoomTypes(stream) {
   const { call_types: existing = {} } = await stream.video.listCallTypes();
   for (const [name, grants] of Object.entries(ROOM_TYPES)) {
     const body = { grants: { user: grants }, settings: TYPE_SETTINGS };
-    if (existing[name]) await stream.video.updateCallType({ name, ...body });
-    else await stream.video.createCallType({ name, ...body });
+    if (!existing[name]) await stream.video.createCallType({ name, ...body });
+    // Always follow with an update, so the member permissions are exactly the list above.
+    await stream.video.updateCallType({ name, ...body });
   }
+}
+
+// What the video service has on file for our room types (for the host's setup check).
+async function describeRoomTypes(stream) {
+  const { call_types: types = {} } = await stream.video.listCallTypes();
+  return Object.fromEntries(Object.keys(ROOM_TYPES).map((name) => [name, types[name] ? {
+    user: types[name].grants?.user || null,
+    roles: Object.keys(types[name].grants || {}),
+    recording: types[name].settings?.recording?.mode,
+    screensharing: types[name].settings?.screensharing?.enabled,
+    mic_default_on: types[name].settings?.audio?.mic_default_on,
+    target: types[name].settings?.video?.target_resolution,
+  } : null]));
 }
 
 // Open (or reuse) the video room for this seat and issue a pass that works for this room only.
@@ -161,7 +175,7 @@ export default async function handler(req, res) {
       const me = await rpcAs(auth, "my_profile");
       if (!me.host) throw new Problem(403, "Only the host can do that.");
       await ensureRoomTypes(stream);
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, types: await describeRoomTypes(stream) });
     }
     return res.status(400).json({ error: "Unknown action." });
   } catch (err) {
