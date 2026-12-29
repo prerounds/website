@@ -7,6 +7,7 @@
 // Environment variables (set in Vercel, never in code):
 //   STREAM_API_KEY     Stream app key (public)
 //   STREAM_API_SECRET  Stream app secret (private)
+//   RESEND_API_KEY     optional; when set, the host gets an email for each report
 import { StreamClient } from "@stream-io/node-sdk";
 import { openSession, floorsOpen } from "../study-schedule.js";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/server.js";
@@ -119,6 +120,26 @@ async function drop(stream, kick) {
   try { await call.kickUser({ user_id: kick.user, block: true, kicked_by_id: SYSTEM_USER }); } catch { /* already gone */ }
 }
 
+// Tell the host by email that a report came in. Does nothing until RESEND_API_KEY is set in Vercel.
+async function alertHost(reason, room) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "PreRounds <hello@prerounds.org>",
+        to: ["hello@prerounds.org"],
+        subject: "PreRounds: a member was reported",
+        text: `A member was reported in a study room.\n\nReason: ${reason || "Not given"}\nRoom: ${room || "Unknown"}\n\nReview it in the Host tab: https://prerounds.org/rooms#host\n\nTwo different reporters within 24 hours pause an account automatically.`,
+      }),
+    });
+  } catch (err) {
+    console.error("Report alert failed:", err?.message || err);
+  }
+}
+
 const uuid = (v) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
 const int = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
@@ -171,6 +192,7 @@ export default async function handler(req, res) {
         p_user: uuid(body.user), p_reason: String(body.reason || "").slice(0, 200), p_room: int(body.room_id), p_block: body.block !== false,
       });
       await drop(stream, out.kick);
+      await alertHost(String(body.reason || "").slice(0, 200), out.kick?.cid || (int(body.room_id) ? `room ${int(body.room_id)}` : ""));
       return res.status(200).json({ ok: true, leave: !!out.leave });
     }
     if (action === "remove") {
