@@ -14,10 +14,15 @@ import { SUPABASE_URL, SUPABASE_KEY } from "../lib/server.js";
 const SYSTEM_USER = "prerounds";
 
 // What a member may do in each kind of room. Quiet rooms cannot send sound at all.
+// A video pass makes its holder a "call_member" of the one room it names, so that is the only role
+// with any rights here. A signed-in member without a pass for a room ("user") cannot enter it.
 const ROOM_TYPES = {
-  pr_quiet: ["join-call", "read-call", "send-video"],
-  pr_talk: ["join-call", "read-call", "send-video", "send-audio"],
+  pr_quiet: { user: [], guest: [], call_member: ["join-call", "read-call", "send-video"] },
+  pr_talk: { user: [], guest: [], call_member: ["join-call", "read-call", "send-video", "send-audio"] },
 };
+// The video service's built-in room types are not used by PreRounds. Once the old Study Hall page is
+// retired they are closed (setup with lock: true), so a pass can never be used to open other rooms.
+const BUILT_IN_TYPES = ["default", "audio_room", "livestream", "development"];
 const TYPE_SETTINGS = {
   audio: { default_device: "speaker", mic_default_on: false, speaker_default_on: true, access_request_enabled: false },
   video: { enabled: true, camera_default_on: true, access_request_enabled: false, target_resolution: { width: 640, height: 480, bitrate: 800000 } },
@@ -48,27 +53,34 @@ async function rpcAs(auth, fn, args = {}) {
   throw new Problem(502, "Something went wrong on our side. Please try again in a minute.");
 }
 
-async function ensureRoomTypes(stream) {
+async function ensureRoomTypes(stream, { lock = false } = {}) {
   const { call_types: existing = {} } = await stream.video.listCallTypes();
   for (const [name, grants] of Object.entries(ROOM_TYPES)) {
-    const body = { grants: { user: grants }, settings: TYPE_SETTINGS };
+    const body = { grants, settings: TYPE_SETTINGS };
     if (!existing[name]) await stream.video.createCallType({ name, ...body });
-    // Always follow with an update, so the member permissions are exactly the list above.
+    // Always follow with an update, so the permissions are exactly the lists above.
     await stream.video.updateCallType({ name, ...body });
+  }
+  if (lock) {
+    for (const name of BUILT_IN_TYPES) {
+      if (existing[name]) await stream.video.updateCallType({ name, grants: { user: [], guest: [], call_member: [] } });
+    }
   }
 }
 
 // What the video service has on file for our room types (for the host's setup check).
 async function describeRoomTypes(stream) {
   const { call_types: types = {} } = await stream.video.listCallTypes();
-  return Object.fromEntries(Object.keys(ROOM_TYPES).map((name) => [name, types[name] ? {
-    user: types[name].grants?.user || null,
-    roles: Object.keys(types[name].grants || {}),
-    recording: types[name].settings?.recording?.mode,
-    screensharing: types[name].settings?.screensharing?.enabled,
-    mic_default_on: types[name].settings?.audio?.mic_default_on,
-    target: types[name].settings?.video?.target_resolution,
-  } : null]));
+  const out = {};
+  for (const name of Object.keys(ROOM_TYPES)) {
+    const t = types[name];
+    out[name] = t ? {
+      user: t.grants?.user ?? null, guest: t.grants?.guest ?? null, call_member: t.grants?.call_member ?? null,
+      recording: t.settings?.recording?.mode, screensharing: t.settings?.screensharing?.enabled, mic_default_on: t.settings?.audio?.mic_default_on,
+    } : null;
+  }
+  for (const name of BUILT_IN_TYPES) out[name] = types[name] ? { user_can_join: (types[name].grants?.user || []).includes("join-call") } : null;
+  return out;
 }
 
 // Open (or reuse) the video room for this seat and issue a pass that works for this room only.
@@ -174,7 +186,7 @@ export default async function handler(req, res) {
     if (action === "setup") {
       const me = await rpcAs(auth, "my_profile");
       if (!me.host) throw new Problem(403, "Only the host can do that.");
-      await ensureRoomTypes(stream);
+      await ensureRoomTypes(stream, { lock: body.lock === true });
       return res.status(200).json({ ok: true, types: await describeRoomTypes(stream) });
     }
     return res.status(400).json({ error: "Unknown action." });
