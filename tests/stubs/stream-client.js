@@ -38,7 +38,8 @@ class Call {
   }
   async leave() { clearInterval(this._poll); if (this._cs.value === "joined") await post("/__stream/leave", { cid: this.cid, sessionId: this.sessionId }); this._cs.next("left"); }
   setViewport() { return () => {}; }
-  bindVideoElement() { return () => {}; }
+  // Like the real library: connecting a video element announces a participant update straight away.
+  bindVideoElement() { this._p.next(this._p.value.map((x) => ({ ...x }))); return () => {}; }
   bindAudioElement() { return () => {}; }
   on(type, fn) { (this._handlers[type] ||= []).push(fn); return () => { this._handlers[type] = this._handlers[type].filter((h) => h !== fn); }; }
 }
