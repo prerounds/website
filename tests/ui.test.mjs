@@ -155,12 +155,21 @@ try {
   ok((await sql("select count(*)::int n from presence where user_id = $1", [ava.id]))[0].n === 0, "seat is released on leave");
   await B.click("[data-leave]");
 
-  // ---------- Collaborative floor: microphone button follows the timer
+  // ---------- Collaborative and Social floors: muted on arrival, and the microphone is yours at any time
   await sit(A, "collab");
   ok(await visible(A, "[data-mic]") && !(await visible(A, "[data-mic-note]")), "Collaborative floor has a microphone button");
-  const micOpen = await A.evaluate(async () => { const { rhythm } = await import("/study-schedule.js"); const r = rhythm(Date.now(), 0); return r.phase !== "focus" || r.checkin; });
-  ok((await A.locator("[data-mic]").isDisabled()) === !micOpen, "microphone is only available in the check-in window or a break", { micOpen });
-  ok((await text(A, "[data-room-rule]")).includes("first 2 minutes"), "room states the microphone rule");
+  ok(!(await A.locator("[data-mic]").isDisabled()) && (await text(A, "[data-mic]")) === "Unmute", "members arrive muted and the microphone is available at any time, focus block or break");
+  ok((await text(A, "[data-room-rule]")).includes("start muted") && (await text(A, "[data-room-rule]")).includes("Quick questions"), "room states the microphone rule", await text(A, "[data-room-rule]"));
+  await A.click("[data-mic]");
+  await A.waitForFunction(() => document.querySelector("[data-mic]").textContent === "Mute");
+  ok((await A.locator("[data-mic]").getAttribute("aria-pressed")) === "true", "a member can unmute on the Collaborative floor");
+  await A.click("[data-mic]");
+  await A.waitForFunction(() => document.querySelector("[data-mic]").textContent === "Unmute");
+  await A.click("[data-leave]");
+  await A.waitForSelector('[data-view="lobby"]:not([hidden])');
+  await sit(A, "social");
+  ok(await visible(A, "[data-mic]") && !(await A.locator("[data-mic]").isDisabled()) && (await text(A, "[data-mic]")) === "Unmute", "Social floor: muted on arrival, microphone available at any time");
+  ok((await text(A, "[data-room-rule]")).includes("for the breaks"), "Social floor states its custom", await text(A, "[data-room-rule]"));
   ok(S.stream.types.pr_talk.grants.call_member.includes("send-audio") && !S.stream.types.pr_quiet.grants.call_member.includes("send-audio") && S.stream.types.pr_quiet.grants.user.length === 0, "quiet rooms cannot send sound, and a room needs a pass");
   await A.click("[data-leave]");
   await A.waitForSelector('[data-view="lobby"]:not([hidden])');

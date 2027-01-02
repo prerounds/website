@@ -23,7 +23,7 @@ const savedGoal = () => { try { return JSON.parse(store.get(goalKey()) || "{}");
 // join: the answer from /api/room. options: { onExit({ minutes, message }), cameraOff }
 export async function openRoom(join, options = {}) {
   const floor = FLOORS.find((f) => f.id === join.room.floor) || FLOORS[0];
-  // "never": no sound at all. "checkin" and "breaks": open at set times. "open": muted to start, yours to unmute.
+  // "never": no sound at all (Quiet floor). "open": muted to start, yours to unmute at any time.
   const mic = join.room.kind === "hall" ? "open" : floor.mic;
   const { StreamVideoClient } = await import(STREAM_SDK);
   const client = new StreamVideoClient({ apiKey: join.apiKey, user: join.user, token: join.token });
@@ -34,7 +34,7 @@ export async function openRoom(join, options = {}) {
     anchor: join.room.starts_at && join.room.kind !== "hall" ? new Date(join.room.starts_at).getTime() : 0,
     endsAt: join.room.ends_at ? new Date(join.room.ends_at).getTime() : null,
     mates: new Map(), hidden: new Set(), canRemove: false, tiles: new Map(), unsub: [],
-    lastPhase: null, micOpen: null, startedAt: Date.now(), leaving: false, moves: options.moves || [], endNoted: false,
+    lastPhase: null, startedAt: Date.now(), leaving: false, moves: options.moves || [], endNoted: false,
   };
   const mine = S;
   try {
@@ -56,12 +56,11 @@ export async function openRoom(join, options = {}) {
   call.setViewport(el.tiles);
 
   el.name.textContent = join.room.kind === "hall" ? join.room.label : `${floor.name} · ${join.room.label}`;
-  el.rule.textContent = (mic === "never" ? "Cameras on, microphones off."
-    : mic === "open" ? HALL_RULE
-    : mic === "checkin" ? "Microphones open for the first 2 minutes of each block and during breaks."
-    : "Microphones open during breaks. Quiet while the focus block runs.")
+  el.rule.textContent = (join.room.kind === "hall" ? HALL_RULE : floor.rule)
     + " Every room keeps the same rhythm: 50 minutes of focus, then a 10-minute break.";
   el.mic.hidden = mic === "never";
+  el.mic.disabled = false;
+  el.mic.title = "";
   el.micNote.hidden = mic !== "never";
   el.move.hidden = join.room.kind !== "table";
   el.room.hidden = false;
@@ -273,26 +272,13 @@ function tick() {
       : "New focus block. 50 minutes. You've got this.");
   }
   mine.lastPhase = r.phase;
-
-  if (mine.mic === "never") return;
-  const open = mine.mic === "open" ? true : mine.mic === "checkin" ? (r.phase !== "focus" || r.checkin) : r.phase !== "focus";
-  if (open !== mine.micOpen) {
-    const first = mine.micOpen === null;
-    mine.micOpen = open;
-    el.mic.disabled = !open;
-    el.mic.title = open ? "" : mine.mic === "checkin" ? "Microphones open at the start of each block and during breaks." : "Microphones open during breaks.";
-    if (!open) {
-      mine.call.microphone.disable().catch(() => {});
-      if (!first) toast("Focus time. Microphones are off.");
-    }
-  }
 }
 
 el.camera.addEventListener("click", async () => {
   try { await S?.call.camera.toggle(); } catch { toast("Couldn't access your camera."); }
 });
 el.mic.addEventListener("click", async () => {
-  if (!S || !S.micOpen) return;
+  if (!S || S.mic === "never") return;
   try { await S.call.microphone.toggle(); } catch { toast("Couldn't access your microphone. Allow microphone access in your browser."); }
 });
 

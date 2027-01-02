@@ -11,14 +11,21 @@ export const SESSIONS = [
 // To limit the hours, use Eastern times like { start: "06:00", end: "24:00" }.
 export const FLOOR_HOURS = null;
 
+// Microphones. On the Quiet floor nobody can use one. Everywhere else members arrive muted and may
+// unmute whenever they choose; what differs between floors is the custom, not a lock.
+export const OPEN_MIC_RULE = "Cameras on. Microphones start muted, and you can unmute whenever you want to speak.";
+
 export const FLOORS = [
-  { id: "quiet", level: 3, name: "Quiet floor", short: "Quiet", blurb: "Cameras on, microphones off. Silent, focused work.", mic: "never" },
-  { id: "collab", level: 2, name: "Collaborative floor", short: "Collaborative", blurb: "Brief check-ins and quick questions between blocks.", mic: "checkin" },
-  { id: "social", level: 1, name: "Social floor", short: "Social", blurb: "Conversation on breaks, focused study in between.", mic: "breaks" },
+  { id: "quiet", level: 3, name: "Quiet floor", short: "Quiet", blurb: "Cameras on, microphones off. Silent, focused work.", mic: "never",
+    rule: "Cameras on, microphones off." },
+  { id: "collab", level: 2, name: "Collaborative floor", short: "Collaborative", blurb: "Brief check-ins and quick questions while you work.", mic: "open",
+    rule: OPEN_MIC_RULE + " Quick questions and check-ins are welcome." },
+  { id: "social", level: 1, name: "Social floor", short: "Social", blurb: "Conversation on breaks, focused study in between.", mic: "open",
+    rule: OPEN_MIC_RULE + " Save longer conversation for the breaks." },
 ];
 
 // The Thursday Study Hall is quiet by default, but members may unmute whenever they choose.
-export const HALL_RULE = "Cameras on. Microphones start muted, and you can unmute whenever you want to speak.";
+export const HALL_RULE = OPEN_MIC_RULE;
 
 // Doors open this many minutes before a session starts.
 export const EARLY_MINUTES = 10;
@@ -53,14 +60,14 @@ export function floorsOpen(date = new Date()) {
 
 // Every room runs on the same rhythm: 50 minutes of focus, then a 10-minute break.
 // Floors follow the clock (focus from :00 to :50). Booked rooms count from their start time.
-// Returns { phase: "focus" | "break" | "soon", secondsLeft, checkin } for a moment in time.
+// Returns { phase: "focus" | "break" | "soon", secondsLeft } for a moment in time.
 export function rhythm(nowMs = Date.now(), anchorMs = 0) {
   const secs = Math.floor((nowMs - anchorMs) / 1000);
-  if (secs < 0) return { phase: "soon", secondsLeft: -secs, checkin: true };
+  if (secs < 0) return { phase: "soon", secondsLeft: -secs };
   const inCycle = secs % 3600;
   return inCycle < 3000
-    ? { phase: "focus", secondsLeft: 3000 - inCycle, checkin: inCycle < 120 }
-    : { phase: "break", secondsLeft: 3600 - inCycle, checkin: false };
+    ? { phase: "focus", secondsLeft: 3000 - inCycle }
+    : { phase: "break", secondsLeft: 3600 - inCycle };
 }
 
 // The session that is open right now (including the early-entry window), or null.

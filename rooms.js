@@ -102,8 +102,7 @@ $("[data-onboard]").addEventListener("submit", async (e) => {
 // ---------------------------------------------------------------- lobby
 const floorName = (id) => FLOORS.find((f) => f.id === id)?.name || "Floor";
 const floorRule = (f) => f.mic === "never" ? "Cameras on, microphones off. Silent, focused work in 50-minute blocks with 10-minute breaks."
-  : f.mic === "checkin" ? "Cameras on. Microphones open for a short check-in at the start of each block and during breaks."
-  : "Cameras on. Microphones open during the 10-minute breaks, quiet while the focus block runs.";
+  : f.rule + " The room runs in 50-minute focus blocks with 10-minute breaks.";
 
 function showLobby() {
   show("lobby");
