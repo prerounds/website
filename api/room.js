@@ -10,7 +10,7 @@
 //   RESEND_API_KEY     optional; when set, the host gets an email for each report
 import { StreamClient } from "@stream-io/node-sdk";
 import { openSession, floorsOpen } from "../study-schedule.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "../lib/server.js";
+import { SUPABASE_URL, SUPABASE_KEY } from "./_lib/server.js";
 
 const SYSTEM_USER = "prerounds";
 

@@ -44,7 +44,10 @@ export async function start(port = 4173) {
   };
   const room = (await import(`${SITE}/api/room.js`)).default;
 
+  // Send the same security headers the live site will send (from vercel.json).
+  const siteHeaders = Object.fromEntries((JSON.parse(await readFile(join(SITE, "vercel.json"), "utf8")).headers?.[0]?.headers || []).map((h) => [h.key, h.value]));
   const server = http.createServer(async (req, res) => {
+    for (const [k, v] of Object.entries(siteHeaders)) res.setHeader(k, v);
     const url = new URL(req.url, `http://localhost:${port}`);
     const chunks = []; for await (const c of req) chunks.push(c);
     const raw = Buffer.concat(chunks).toString();

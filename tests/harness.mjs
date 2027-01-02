@@ -26,6 +26,10 @@ export async function makeDb() {
     alter table public.reports enable row level security;
   `);
   await db.exec(readFileSync(SCHEMA, "utf8"));
+  // Later updates, in the order they are run on the real database.
+  for (const extra of ["002_host_removal_pause.sql", "003_hardening.sql"]) {
+    await db.exec(readFileSync(SCHEMA.replace("001_member_area.sql", extra), "utf8"));
+  }
   return db;
 }
 
