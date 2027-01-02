@@ -92,7 +92,8 @@ try {
   ok((await text(A, "[data-room-name]")) === "Quiet floor · Table 1", "room title", await text(A, "[data-room-name]"));
   ok(await tiles(A) === 1 && await visible(A, "[data-empty]"), "alone at the table shows one tile and a note");
   ok(!(await visible(A, "[data-mic]")) && await visible(A, "[data-mic-note]"), "Quiet floor has no microphone button");
-  ok(/Focus block|Break/.test(await text(A, "[data-block]")) && /\d+:\d\d left/.test(await text(A, "[data-block-timer]")), "shared timer runs");
+  ok(/Focus time|Break time/.test(await text(A, "[data-block]")) && /(Break in|Focus starts in) \d+:\d\d/.test(await text(A, "[data-block-timer]")), "shared timer says what is happening and what comes next", await text(A, "[data-block-timer]"));
+  ok((await text(A, "[data-room-rule]")).includes("50 minutes of focus, then a 10-minute break"), "room explains the rhythm");
   ok(await A.inputValue("[data-goal]") === "Finish 2 CARS passages", "goal carried into the room");
   ok(!(await visible(A, '[data-view="lobby"]')) && !(await visible(A, ".site-footer")), "lobby is hidden while in a room");
 

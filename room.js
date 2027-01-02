@@ -1,6 +1,6 @@
 // The study room itself: video tiles, the shared timer, goals, microphones, and safety buttons.
 // Used for floor tables, the Thursday Study Hall, and booked rooms.
-import { $, rpc, api, toast, fmtClock, store, STAGE_SHORT } from "/member.js";
+import { $, rpc, api, toast, fmtClock, fmtTime, store, STAGE_SHORT } from "/member.js";
 import { FLOORS, rhythm } from "/study-schedule.js";
 
 const STREAM_SDK = "https://esm.sh/@stream-io/video-client@1.61.2";
@@ -54,9 +54,10 @@ export async function openRoom(join, options = {}) {
   call.setViewport(el.tiles);
 
   el.name.textContent = `${floor.name} · ${join.room.label}`;
-  el.rule.textContent = floor.mic === "never" ? "Cameras on, microphones off."
+  el.rule.textContent = (floor.mic === "never" ? "Cameras on, microphones off."
     : floor.mic === "checkin" ? "Microphones open for the first 2 minutes of each block and during breaks."
-    : "Microphones open during breaks. Quiet while the focus block runs.";
+    : "Microphones open during breaks. Quiet while the focus block runs.")
+    + " Every room keeps the same rhythm: 50 minutes of focus, then a 10-minute break.";
   el.mic.hidden = floor.mic === "never";
   el.micNote.hidden = floor.mic !== "never";
   el.move.hidden = join.room.kind !== "table";
@@ -94,6 +95,11 @@ export async function openRoom(join, options = {}) {
   if (g.text) store.set(goalKey(), JSON.stringify({ text: g.text, done: goalIsDone() }));
 
   tick();
+  // Arriving mid-break is confusing without a word of explanation.
+  const arrival = rhythm(Date.now() + mine.skew, mine.anchor);
+  if (arrival.phase === "break" && !(mine.endsAt && Date.now() + mine.skew >= mine.endsAt)) {
+    toast(`You arrived during the 10-minute break. The next focus block starts at ${fmtTime(new Date(Date.now() + arrival.secondsLeft * 1000))}.`);
+  }
   mine.clock = setInterval(tick, 1000);
   beat();
   mine.beats = setInterval(beat, BEAT_MS);
@@ -251,8 +257,10 @@ function tick() {
     el.timer.textContent = "Wrap up";
     if (!mine.endNoted) { mine.endNoted = true; toast("That's the session. Nice work. The room closes in a few minutes."); }
   } else {
-    el.block.textContent = r.phase === "focus" ? "Focus block" : r.phase === "break" ? "Break" : "Starting soon";
-    el.timer.textContent = r.phase === "soon" ? fmtClock(r.secondsLeft) : `${fmtClock(r.secondsLeft)} left`;
+    // Say what is happening now and what comes next, so the countdown explains itself.
+    el.block.textContent = r.phase === "focus" ? "Focus time" : r.phase === "break" ? "Break time" : "Starting soon";
+    el.timer.textContent = r.phase === "focus" ? `Break in ${fmtClock(r.secondsLeft)}`
+      : r.phase === "break" ? `Focus starts in ${fmtClock(r.secondsLeft)}` : fmtClock(r.secondsLeft);
   }
   if (mine.lastPhase && r.phase !== mine.lastPhase && !(mine.endsAt && now >= mine.endsAt)) {
     const goal = el.goal.value.trim();
