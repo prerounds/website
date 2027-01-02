@@ -1,7 +1,7 @@
 // The study room itself: video tiles, the shared timer, goals, microphones, and safety buttons.
 // Used for floor tables, the Thursday Study Hall, and booked rooms.
 import { $, rpc, api, toast, fmtClock, fmtTime, store, STAGE_SHORT } from "/member.js";
-import { FLOORS, rhythm } from "/study-schedule.js";
+import { FLOORS, HALL_RULE, rhythm } from "/study-schedule.js";
 
 const STREAM_SDK = "https://esm.sh/@stream-io/video-client@1.61.2";
 const VIDEO_TRACK = 2; // TrackType.VIDEO
@@ -23,11 +23,13 @@ const savedGoal = () => { try { return JSON.parse(store.get(goalKey()) || "{}");
 // join: the answer from /api/room. options: { onExit({ minutes, message }), cameraOff }
 export async function openRoom(join, options = {}) {
   const floor = FLOORS.find((f) => f.id === join.room.floor) || FLOORS[0];
+  // "never": no sound at all. "checkin" and "breaks": open at set times. "open": muted to start, yours to unmute.
+  const mic = join.room.kind === "hall" ? "open" : floor.mic;
   const { StreamVideoClient } = await import(STREAM_SDK);
   const client = new StreamVideoClient({ apiKey: join.apiKey, user: join.user, token: join.token });
   const call = client.call(join.call.type, join.call.id);
   S = {
-    join, client, call, floor, room: join.room, options,
+    join, client, call, floor, mic, room: join.room, options,
     skew: (join.now || Date.now()) - Date.now(),
     anchor: join.room.starts_at && join.room.kind !== "hall" ? new Date(join.room.starts_at).getTime() : 0,
     endsAt: join.room.ends_at ? new Date(join.room.ends_at).getTime() : null,
@@ -53,13 +55,14 @@ export async function openRoom(join, options = {}) {
   }
   call.setViewport(el.tiles);
 
-  el.name.textContent = `${floor.name} · ${join.room.label}`;
-  el.rule.textContent = (floor.mic === "never" ? "Cameras on, microphones off."
-    : floor.mic === "checkin" ? "Microphones open for the first 2 minutes of each block and during breaks."
+  el.name.textContent = join.room.kind === "hall" ? join.room.label : `${floor.name} · ${join.room.label}`;
+  el.rule.textContent = (mic === "never" ? "Cameras on, microphones off."
+    : mic === "open" ? HALL_RULE
+    : mic === "checkin" ? "Microphones open for the first 2 minutes of each block and during breaks."
     : "Microphones open during breaks. Quiet while the focus block runs.")
     + " Every room keeps the same rhythm: 50 minutes of focus, then a 10-minute break.";
-  el.mic.hidden = floor.mic === "never";
-  el.micNote.hidden = floor.mic !== "never";
+  el.mic.hidden = mic === "never";
+  el.micNote.hidden = mic !== "never";
   el.move.hidden = join.room.kind !== "table";
   el.room.hidden = false;
   document.body.classList.add("in-room");
@@ -144,7 +147,7 @@ function renderTiles(participants) {
 function drawTiles(participants) {
   const mine = S;
   if (!mine) return;
-  const { call, floor } = mine;
+  const { call, mic } = mine;
   const seen = new Set();
   let shown = 0;
   for (const p of participants) {
@@ -167,7 +170,7 @@ function drawTiles(participants) {
       if (p.isLocalParticipant) el.tiles.prepend(tile); else el.tiles.append(tile);
       if (!p.isLocalParticipant) addActions(tile, p);
       entry.unbind.push(call.bindVideoElement(tile.querySelector("video"), p.sessionId, "videoTrack"));
-      if (!p.isLocalParticipant && floor.mic !== "never") {
+      if (!p.isLocalParticipant && mic !== "never") {
         const audio = document.createElement("audio");
         audio.autoplay = true;
         tile.append(audio);
@@ -186,7 +189,7 @@ function drawTiles(participants) {
     t.querySelector(".sh-initial").textContent = name.trim().charAt(0).toUpperCase() || "?";
     t.classList.toggle("no-video", !(p.publishedTracks || []).includes(VIDEO_TRACK));
     t.classList.toggle("is-me", !!p.isLocalParticipant);
-    t.classList.toggle("speaking", !!p.isSpeaking && floor.mic !== "never");
+    t.classList.toggle("speaking", !!p.isSpeaking && mic !== "never");
     const remove = t.querySelector("[data-remove]");
     if (remove) remove.hidden = !mine.canRemove;
     if (!p.isLocalParticipant) {
@@ -266,17 +269,18 @@ function tick() {
     const goal = el.goal.value.trim();
     toast(r.phase === "break"
       ? (goal ? `Break time. 10 minutes. How's "${goal}" going?` : "Break time. 10 minutes. Stretch and look away from the screen.")
+      : mine.mic === "open" && mine.call.microphone.state.status === "enabled" ? "New focus block. 50 minutes. Your microphone is still on."
       : "New focus block. 50 minutes. You've got this.");
   }
   mine.lastPhase = r.phase;
 
-  if (mine.floor.mic === "never") return;
-  const open = mine.floor.mic === "checkin" ? (r.phase !== "focus" || r.checkin) : r.phase !== "focus";
+  if (mine.mic === "never") return;
+  const open = mine.mic === "open" ? true : mine.mic === "checkin" ? (r.phase !== "focus" || r.checkin) : r.phase !== "focus";
   if (open !== mine.micOpen) {
     const first = mine.micOpen === null;
     mine.micOpen = open;
     el.mic.disabled = !open;
-    el.mic.title = open ? "" : mine.floor.mic === "checkin" ? "Microphones open at the start of each block and during breaks." : "Microphones open during breaks.";
+    el.mic.title = open ? "" : mine.mic === "checkin" ? "Microphones open at the start of each block and during breaks." : "Microphones open during breaks.";
     if (!open) {
       mine.call.microphone.disable().catch(() => {});
       if (!first) toast("Focus time. Microphones are off.");

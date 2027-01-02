@@ -1,6 +1,6 @@
 // The member area: sign-in, the lobby (floors, study rooms), progress, profile, and host tools.
 import { supabase, $, $$, esc, rpc, api, toast, sendSignInLink, store, STAGE_SHORT, KINDS, fmtMinutes, fmtDay, fmtTime, fmtWhen } from "/member.js";
-import { FLOORS, FLOOR_HOURS, floorsOpen, openSession, nextSession, formatTime, rhythm } from "/study-schedule.js";
+import { FLOORS, FLOOR_HOURS, HALL_RULE, floorsOpen, openSession, nextSession, formatTime, rhythm } from "/study-schedule.js";
 import { openRoom, inRoom, goalKey } from "/room.js";
 
 const params = new URLSearchParams(location.search);
@@ -174,7 +174,7 @@ $("[data-floors]").addEventListener("click", (e) => {
   if (f) askToSit({ action: "sit", body: { floor: f.id }, title: `${f.name}: sit down`, rule: floorRule(f) });
 });
 $("[data-hall-enter]").addEventListener("click", () => askToSit({
-  action: "hall", body: {}, title: "Founding Study Hall", rule: "Hosted on the Quiet floor. " + floorRule(FLOORS[0]),
+  action: "hall", body: {}, title: "Founding Study Hall", rule: HALL_RULE + " The room runs in 50-minute focus blocks with 10-minute breaks.",
 }));
 
 async function refreshCounts() {

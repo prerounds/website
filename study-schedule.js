@@ -17,6 +17,9 @@ export const FLOORS = [
   { id: "social", level: 1, name: "Social floor", short: "Social", blurb: "Conversation on breaks, focused study in between.", mic: "breaks" },
 ];
 
+// The Thursday Study Hall is quiet by default, but members may unmute whenever they choose.
+export const HALL_RULE = "Cameras on. Microphones start muted, and you can unmute whenever you want to speak.";
+
 // Doors open this many minutes before a session starts.
 export const EARLY_MINUTES = 10;
 

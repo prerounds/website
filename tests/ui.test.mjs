@@ -280,7 +280,17 @@ try {
   ok((await text(Hp, "[data-hall-enter]")).length > 0 && !(await Hp.locator("[data-hall-enter]").isDisabled()), "host can open the hall any time");
   await Hp.click("[data-hall-enter]"); await Hp.waitForSelector("dialog[open]"); await Hp.click("[data-sit-go]");
   await Hp.waitForSelector("#room:not([hidden])");
-  ok((await text(Hp, "[data-room-name]")) === "Quiet floor · Founding Study Hall", "hall opens", await text(Hp, "[data-room-name]"));
+  ok((await text(Hp, "[data-room-name]")) === "Founding Study Hall", "hall opens", await text(Hp, "[data-room-name]"));
+  // The hall is quiet by default, but anyone may unmute at any time (focus block or break).
+  ok(await visible(Hp, "[data-mic]") && !(await visible(Hp, "[data-mic-note]")) && !(await Hp.locator("[data-mic]").isDisabled()), "hall has a microphone button that is always available");
+  ok((await text(Hp, "[data-mic]")) === "Unmute" && (await text(Hp, "[data-room-rule]")).includes("start muted"), "hall starts muted and says so", await text(Hp, "[data-room-rule]"));
+  await shot(Hp, "08-hall");
+  await Hp.click("[data-mic]");
+  await Hp.waitForFunction(() => document.querySelector("[data-mic]").textContent === "Mute");
+  ok((await Hp.locator("[data-mic]").getAttribute("aria-pressed")) === "true", "a member can unmute in the hall");
+  await Hp.click("[data-mic]");
+  await Hp.waitForFunction(() => document.querySelector("[data-mic]").textContent === "Unmute");
+  ok(true, "and mute again");
   const hallClosed = await B.evaluate(async () => { const { openSession } = await import("/study-schedule.js"); return !openSession(); });
   if (hallClosed) ok(await B.locator("[data-hall-enter]").isDisabled(), "members can't enter the hall outside session hours");
   await Hp.click("[data-leave]");

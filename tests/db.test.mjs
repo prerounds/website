@@ -208,7 +208,7 @@ await rpc(db, host, "host_pause", { p_user: bad.id, p_days: 0 });
 
 // ---------- hall
 const hall = await rpc(db, a, "enter_hall");
-ok(hall.kind === "hall" && hall.cid.startsWith("pr_quiet:quiet-h") && hall.label === "Founding Study Hall", "hall room", hall);
+ok(hall.kind === "hall" && hall.cid.startsWith("pr_talk:quiet-h") && hall.label === "Founding Study Hall", "hall room allows sound (members arrive muted)", hall);
 await rpc(db, b, "enter_hall");
 hb = await rpc(db, a, "heartbeat", { p_room: hall.room_id });
 ok(hb.hidden.includes(b.id) && !hb.mates.some((m) => m.id === b.id), "in the hall, blocked members are hidden from each other", hb.hidden);

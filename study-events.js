@@ -37,7 +37,7 @@ const events = upcomingSessions().map((s) => ({
   "@context": "https://schema.org",
   "@type": "EducationEvent",
   name: `PreRounds Founding Study Hall (${s.label})`,
-  description: "A free, silent online study session for future doctors. Cameras on, microphones off, and a shared 50-minute focus timer. Bring your MCAT prep, coursework, or applications. Nothing is recorded.",
+  description: "A free, quiet online study session for future doctors. Cameras on, microphones muted until you choose to speak, and a shared 50-minute focus timer. Bring your MCAT prep, coursework, or applications. Nothing is recorded.",
   startDate: s.start,
   endDate: s.end,
   eventStatus: "https://schema.org/EventScheduled",

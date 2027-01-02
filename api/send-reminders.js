@@ -22,7 +22,7 @@ function buildEmail(sessions, unsubscribeUrl) {
   const subject = `Study Hall is tomorrow: ${times.map((t) => t.split("–")[0]).join(" and ")} ET`;
   const text = `The PreRounds Study Hall is tomorrow, ${timesText}.
 
-Doors open 10 minutes early. Cameras on, microphones off, and a shared 50-minute focus timer. Bring one goal for the session.
+Doors open 10 minutes early. Cameras on, microphones muted until you choose to speak, and a shared 50-minute focus timer. Bring one goal for the session.
 
 Join here: ${SITE}/study
 
@@ -41,7 +41,7 @@ You're getting this because you turned on Study Hall reminders. Unsubscribe: ${u
 <h1 style="margin:0 0 12px;font:800 24px/1.25 system-ui,sans-serif;color:#2B2340">See you tomorrow</h1>
 <p style="margin:0 0 14px;font-size:17px;line-height:1.6">The Study Hall is open tomorrow, Thursday:</p>
 ${times.map((t) => `<p style="margin:0 0 6px;font:800 18px system-ui,sans-serif">${t}</p>`).join("")}
-<p style="margin:14px 0 20px;font-size:16px;line-height:1.6;color:#4A4260">Doors open 10 minutes early. Cameras on, microphones off, and a shared 50-minute focus timer. Bring one goal for the session.</p>
+<p style="margin:14px 0 20px;font-size:16px;line-height:1.6;color:#4A4260">Doors open 10 minutes early. Cameras on, microphones muted until you choose to speak, and a shared 50-minute focus timer. Bring one goal for the session.</p>
 <a href="${SITE}/study" style="display:inline-block;background:#2B2340;color:#ffffff;text-decoration:none;font:800 16px system-ui,sans-serif;padding:14px 26px;border-radius:999px">Go to the Study Hall</a>
 <p style="margin:18px 0 0;font-size:15px"><a href="${SITE}/study-hall.ics" style="color:#6B3FA0">Add every Thursday to your calendar</a></p>
 </td></tr>
