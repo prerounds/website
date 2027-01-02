@@ -151,3 +151,5 @@ body.in-room .rooms-page { padding-bottom: 32px; }
   #room .sh-controls { gap: 8px; }
   #room .sh-btn { min-height: 42px; padding: 0 14px; font-size: .88rem; }
 }
+
+.rm-dialog-now { font-family: var(--display); font-weight: 800; font-size: .98rem; color: var(--orchid-ink); }

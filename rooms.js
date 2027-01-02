@@ -1,6 +1,6 @@
 // The member area: sign-in, the lobby (floors, study rooms), progress, profile, and host tools.
 import { supabase, $, $$, esc, rpc, api, toast, sendSignInLink, store, STAGE_SHORT, KINDS, fmtMinutes, fmtDay, fmtTime, fmtWhen } from "/member.js";
-import { FLOORS, FLOOR_HOURS, floorsOpen, openSession, nextSession, formatTime } from "/study-schedule.js";
+import { FLOORS, FLOOR_HOURS, floorsOpen, openSession, nextSession, formatTime, rhythm } from "/study-schedule.js";
 import { openRoom, inRoom, goalKey } from "/room.js";
 
 const params = new URLSearchParams(location.search);
@@ -185,10 +185,19 @@ async function refreshCounts() {
 // ---------------------------------------------------------------- sitting down
 let sitting = null;
 const sitDialog = $("[data-sit]");
+// One line that says where the shared timer is right now, so nobody walks in confused.
+function nowLine(anchor = 0) {
+  const r = rhythm(Date.now(), anchor);
+  const at = fmtTime(new Date(Date.now() + r.secondsLeft * 1000));
+  return r.phase === "focus" ? `Right now: focus time. The next break is at ${at}.`
+    : r.phase === "break" ? `Right now: a 10-minute break. Focus starts again at ${at}.`
+    : `This room starts at ${at}.`;
+}
 function askToSit(request) {
   sitting = request;
   $("[data-sit-title]").textContent = request.title;
   $("[data-sit-rule]").textContent = request.rule;
+  $("[data-sit-now]").textContent = nowLine(request.anchor || 0);
   let saved = {};
   try { saved = JSON.parse(store.get(goalKey()) || "{}"); } catch { /* ignore */ }
   $("#sit-goal").value = saved.text || "";
@@ -300,7 +309,7 @@ $("[data-my-rooms]").addEventListener("click", async (e) => {
   if (enter) {
     const r = myRooms.find((x) => String(x.room_id) === enter.dataset.enter);
     const f = FLOORS.find((x) => x.id === r.floor) || FLOORS[0];
-    askToSit({ action: "enter", body: { room_id: r.room_id }, title: r.label, rule: `${KINDS[r.kind]} on the ${f.name}. ${floorRule(f)}` });
+    askToSit({ action: "enter", body: { room_id: r.room_id }, title: r.label, rule: `${KINDS[r.kind]} on the ${f.name}. ${floorRule(f)}`, anchor: new Date(r.starts_at).getTime() });
   } else if (cancel) {
     cancel.disabled = true;
     try { await rpc("cancel_booking", { p_room: Number(cancel.dataset.cancel) }); toast("Booking cancelled."); }

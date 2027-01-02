@@ -47,6 +47,7 @@ const text = (page, sel) => page.locator(sel).first().innerText();
 async function sit(page, floor, goal) {
   await page.click(`[data-sit-floor="${floor}"]`);
   await page.waitForSelector("dialog[open]");
+  ok(/^Right now: (focus time\. The next break is at|a 10-minute break\. Focus starts again at) \d+:\d\d (AM|PM)\.$/.test(await text(page, "[data-sit-now]")), "the sit-down step says where the timer is", await text(page, "[data-sit-now]"));
   if (goal !== undefined) await page.fill("#sit-goal", goal);
   await page.click("[data-sit-go]");
   await page.waitForSelector("#room:not([hidden])");
