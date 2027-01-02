@@ -115,7 +115,7 @@ function showLobby() {
   $("[data-tz]").textContent = TZ ? `Times are shown in your time zone (${TZ.replace(/_/g, " ")}).` : "";
   $('[data-tab="host"]').hidden = !me.host;
   $("[data-email]").textContent = me.email;
-  if (me.suspended_until) banner(`Your account is paused until ${fmtWhen(me.suspended_until)} while we review a report. Email hello@prerounds.org if you think this is a mistake.`, true);
+  if (me.suspended_until) banner(`Your account is paused until ${fmtWhen(me.suspended_until)}. Email hello@prerounds.org if you think this is a mistake.`, true);
   selectTab((location.hash || "").slice(1));
   refreshCounts();
   refreshRooms();

@@ -198,6 +198,14 @@ ok((await rpc(db, bad, "sit_down", { p_floor: "quiet" })).label, "host can lift 
 const hk = await rpc(db, host, "remove_member", { p_user: bad.id, p_room: (await sql("select room_id from presence where user_id=$1", [bad.id]))[0].room_id, p_pause_days: 7 });
 ok(hk.kick && /paused/.test(await rpcErr(db, bad, "sit_down", { p_floor: "quiet" })), "host can remove and pause");
 
+// ---------- a host removal from a floor table holds for ten minutes
+await rpc(db, host, "host_pause", { p_user: bad.id, p_days: 0 });
+const tb2 = await rpc(db, bad, "sit_down", { p_floor: "collab" });
+const hk2 = await rpc(db, host, "remove_member", { p_user: bad.id, p_room: tb2.room_id });
+const until = (await sql("select extract(epoch from (suspended_until - now()))::int s from profiles where id = $1", [bad.id]))[0].s;
+ok(hk2.kick && until > 500 && until <= 600 && /paused for now/.test(await rpcErr(db, bad, "sit_down", { p_floor: "collab" })), "host removal from a table pauses for ten minutes", until);
+await rpc(db, host, "host_pause", { p_user: bad.id, p_days: 0 });
+
 // ---------- hall
 const hall = await rpc(db, a, "enter_hall");
 ok(hall.kind === "hall" && hall.cid.startsWith("pr_quiet:quiet-h") && hall.label === "Founding Study Hall", "hall room", hall);

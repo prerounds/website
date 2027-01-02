@@ -136,7 +136,7 @@ begin
   select * into p from profiles where id = u;
   if not found then raise exception 'Set up your profile first.'; end if;
   if p.suspended_until is not null and p.suspended_until > now() then
-    raise exception 'Your account is paused while we review a report. Email hello@prerounds.org if you think this is a mistake.';
+    raise exception 'Your account is paused for now. Email hello@prerounds.org if you think this is a mistake.';
   end if;
   if p.display_name is null then raise exception 'Add the name others will see first.'; end if;
   if p.agreed_at is null then raise exception 'Please confirm you''re 18 or older and agree to the community rules.'; end if;
@@ -655,6 +655,10 @@ begin
   kick := pr_unseat(p_user, p_room, true);
   if coalesce(is_host, false) and coalesce(p_pause_days, 0) > 0 then
     update profiles set suspended_until = now() + make_interval(days => least(p_pause_days, 365)) where id = p_user and role <> 'host';
+  elsif coalesce(is_host, false) and r.kind in ('table', 'hall') then
+    -- Without this, a member removed from a floor table would simply be seated at the next table.
+    update profiles set suspended_until = greatest(coalesce(suspended_until, now()), now() + interval '10 minutes')
+     where id = p_user and role <> 'host';
   end if;
   return jsonb_build_object('removed', true, 'kick', kick);
 end $$;
