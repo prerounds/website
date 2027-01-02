@@ -114,6 +114,26 @@ try {
   await B.waitForFunction(() => [...document.querySelectorAll("#room .sh-tile:not(.is-me) .sh-tile-goal")].some((e) => e.textContent.startsWith("✓")), null, { timeout: 60000 }).catch(() => {});
   await shot(A, "03-room-two");
 
+  // ---------- help buttons: the timer explains itself on hover, and stays open on click
+  const timerTip = A.locator('#room .tip-btn[aria-controls="tip-timer"]');
+  ok(!(await visible(A, "#tip-timer")), "timer help is closed until asked for");
+  await timerTip.hover();
+  ok(await visible(A, "#tip-timer") && (await text(A, "#tip-timer")).includes("Everyone in the room shares one timer"), "hovering the timer help explains the timer");
+  const box = await A.locator("#tip-timer").boundingBox();
+  const frame = await A.locator("#room").boundingBox();
+  ok(box.x >= frame.x && box.x + box.width <= frame.x + frame.width, "timer help stays inside the room frame, so none of it is cut off", { box, frame });
+  await shot(A, "11-timer-help");
+  await A.mouse.move(5, 5);
+  ok(!(await visible(A, "#tip-timer")), "moving away closes it");
+  await timerTip.click();
+  await A.mouse.move(5, 5);
+  ok(await visible(A, "#tip-timer"), "clicking keeps it open");
+  await A.keyboard.press("Escape");
+  ok(!(await visible(A, "#tip-timer")), "Escape closes it");
+  await A.locator('#room .tip-btn[aria-controls="tip-room"]').hover();
+  ok((await text(A, "#tip-room")).includes("You are at a study table"), "the room has a what-am-I-doing-here note");
+  await A.mouse.move(5, 5);
+
   // ---------- block: Ben is moved to another table automatically
   await other.locator("button", { hasText: "Block" }).click();
   await A.waitForFunction(() => document.querySelectorAll("#room .sh-tile").length === 1);
@@ -279,9 +299,18 @@ try {
   ok((await text(home, 'form[data-source="hero"] .form-note')) === "You're in. Check h@x.org for your sign-in link.", "home form confirms and points to the email", await text(home, 'form[data-source="hero"] .form-note'));
   ok(supaCalls.some((c) => c.url.includes("/rest/v1/waitlist") && c.body.includes("h@x.org")) && supaCalls.some((c) => c.url.includes("/auth/v1/otp?redirect_to=") && decodeURIComponent(c.url).endsWith("/rooms") && JSON.parse(c.body).create_user === true), "home form saves the sign-up and requests a sign-in link to /rooms", supaCalls.map((c) => c.url));
   ok(await visible(home, '.header-nav a[href="/rooms"]') && (await text(home, ".timeline, #timeline, section:has(> .wrap h2:text('Opening in stages'))").catch(() => "Floors, study rooms")).includes("Floors, study rooms"), "home page links to sign-in and the timeline is current");
-  for (const [path, w] of [["/", 390], ["/faq", 390], ["/privacy", 390], ["/terms", 390], ["/study", 390], ["/", 1280], ["/study", 1280]]) {
+  for (const [path, w] of [["/", 390], ["/faq", 390], ["/privacy", 390], ["/terms", 390], ["/contact", 390], ["/study", 390], ["/", 1280], ["/study", 1280]]) {
     const pg = await open(null, path, { width: w, height: 844 });
     await pg.waitForLoadState("networkidle").catch(() => {});
+    const tips = await pg.locator(".tip-btn").count();
+    ok(path === "/" ? tips === 0 : tips === 1, `help button on ${path}: ${path === "/" ? "none on the home page" : "one"}`, tips);
+    if (path !== "/" && w === 390) {
+      await pg.locator(".tip-btn").first().tap().catch(() => pg.locator(".tip-btn").first().click());
+      const b = await pg.locator(".tip-pop:not([hidden])").first().boundingBox();
+      ok(b && b.x >= 0 && b.x + b.width <= 390, `help note fits a phone screen on ${path}`, b);
+      if (path === "/faq") await pg.screenshot({ path: "shots/12-phone-help.png" });
+      await pg.keyboard.press("Escape");
+    }
     const over = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(over <= 0, `no sideways scrolling on ${path} at ${w}px`, over);
     if (path === "/study" && w === 1280) await shot(pg, "10-study");

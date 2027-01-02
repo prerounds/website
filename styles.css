@@ -537,3 +537,14 @@ select:has(option[value=""]:checked) { color: #8C85A0; }
   .js .reveal, .js .reveal > *, .js .hero-copy > *, .js .room-hero, .js .room-hero .cam, .js .goal-check, .room-hero .av { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
   .floor-num { animation-duration: 0s; animation-delay: 0s; }
 }
+
+/* Small "?" help buttons: hover or focus to read, tap to keep open */
+.tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 8px; }
+.tip-btn { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; opacity: .55; font-family: var(--display); font-weight: 800; font-size: 14px; line-height: 1; letter-spacing: 0; cursor: help; display: inline-grid; place-items: center; flex: none; }
+.tip-btn:hover, .tip-btn:focus-visible, .tip-btn[aria-expanded="true"] { opacity: 1; }
+.tip-pop { position: absolute; z-index: 60; top: calc(100% + 10px); left: 50%; transform: translateX(calc(-50% + var(--dx, 0px))); width: min(330px, calc(100vw - 24px)); padding: 14px 16px; border-radius: 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(43, 35, 64, .22); font-family: var(--text); font-size: .95rem; font-weight: 400; font-style: normal; line-height: 1.5; text-align: left; letter-spacing: normal; text-transform: none; white-space: normal; }
+.tip-pop[hidden] { display: none; }
+.tip-pop strong { display: block; font-family: var(--display); font-weight: 800; font-size: 1rem; }
+.tip-pop b { font-family: var(--display); font-weight: 800; }
+.tip-line { display: block; margin-top: 6px; }
+@media (pointer: coarse) { .tip-btn { width: 32px; height: 32px; font-size: 16px; } }

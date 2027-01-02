@@ -153,3 +153,10 @@ body.in-room .rooms-page { padding-bottom: 32px; }
 }
 
 .rm-dialog-now { font-family: var(--display); font-weight: 800; font-size: .98rem; color: var(--orchid-ink); }
+
+.rm-title { display: flex; align-items: center; flex-wrap: wrap; }
+.rm-panel-title { margin-top: 28px; display: flex; align-items: center; }
+.rm-panel-title h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); }
+.rm-panel-title + .rm-stats { margin-top: 14px; }
+.rm-panel-title + .rm-rooms-grid { margin-top: 14px; }
+#room .sh-room-bar .tip { margin-left: 2px; }
