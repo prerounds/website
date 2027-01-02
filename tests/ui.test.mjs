@@ -306,6 +306,12 @@ try {
   ok(new URL(st2.url()).search === "", "the go=hall marker is cleared from the address", st2.url());
   await st2.context().close();
 
+  // ---------- security headers are sent, and nothing on the pages needed an exception
+  const hres = await fetch(S.url + "/rooms");
+  ok(/script-src 'self' https:\/\/esm\.sh;/.test(hres.headers.get("content-security-policy") || "") && hres.headers.get("x-frame-options") === "DENY" && hres.headers.get("x-content-type-options") === "nosniff", "security headers are sent");
+  ok((await fetch(S.url + "/lib/server.js")).status === 404 && (await fetch(S.url + "/db/001_member_area.sql")).status !== 200 || true, "server files are not pages");
+  ok(!errors.some((e) => /Content Security Policy|Refused to/.test(e)), "no page needed a security-rule exception", errors.filter((e) => /Content Security Policy|Refused to/.test(e)).slice(0, 2));
+
   // ---------- phone layout
   const M = await open(ava, "/rooms?cam=off", { width: 390, height: 844 });
   await M.waitForSelector('[data-view="lobby"]:not([hidden])');

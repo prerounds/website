@@ -232,6 +232,17 @@ ok(await tryAs("anon", "select my_profile()") === "denied", "visitors can't call
 ok(await tryAs("anon", "select floor_counts()") === "allowed", "visitors can read the public counts");
 ok(/sign in/.test(await rpcErr(db, null, "floor_counts").then(() => rpcErr(db, { id: null, email: "" }, "my_profile")) || ""), "no sign-in means no profile");
 
+// ---------- hardening: no table rights for visitors or members, and a flood guard on sign-ups
+const rights = await sql(`select count(*)::int n from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and (has_table_privilege('anon', c.oid, 'TRUNCATE') or has_table_privilege('authenticated', c.oid, 'TRUNCATE')
+    or has_table_privilege('anon', c.oid, 'SELECT') or has_table_privilege('authenticated', c.oid, 'SELECT') or has_table_privilege('authenticated', c.oid, 'DELETE'))`);
+ok(rights[0].n === 0, "visitors and members hold no read, delete or truncate rights on any table", rights[0].n);
+await db.query("insert into waitlist (email, stage, source) select 'flood' || g || '@x.org', 'other', 'test' from generate_series(1, 999) g");
+let flood = null;
+try { await db.query("insert into waitlist (email, stage, source) values ('one-too-many@x.org', 'other', 'test')"); } catch (e) { flood = e.message; }
+ok(/busy right now/.test(flood || ""), "sign-up flood guard stops a script filling the table", flood);
+ok(await tryAs("anon", "select pr_waitlist_guard()") === "denied", "the guard itself is not callable");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await db.close();
 process.exit(fail ? 1 : 0);

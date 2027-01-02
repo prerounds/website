@@ -1,9 +1,9 @@
 // Sends the "Study Hall is tomorrow" email to members who turned reminders on.
 //   GET  (Vercel Cron, Wednesday evening): sends once per session day.
 //   POST (Bearer token of a host email): sends a test copy to that host only.
-// Environment: SUPABASE_SECRET_KEY, RESEND_API_KEY, optional CRON_SECRET, HOST_EMAILS.
+// Environment: SUPABASE_SECRET_KEY, RESEND_API_KEY, CRON_SECRET (required for the scheduled send), HOST_EMAILS.
 import { SESSIONS, easternNow, formatTime } from "../study-schedule.js";
-import { verifyMember, hostEmails, db, SITE } from "../lib/server.js";
+import { verifyMember, hostEmails, db, SITE } from "./_lib/server.js";
 
 const FROM = "PreRounds <hello@prerounds.org>";
 
@@ -105,9 +105,10 @@ export default async function handler(req, res) {
 
   if (req.method !== "GET") return res.status(405).json({ error: "Use GET or POST." });
 
-  // Scheduled run. If CRON_SECRET is set, require it.
+  // Scheduled run. Only Vercel's scheduler may trigger it: it sends CRON_SECRET, which must be set.
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "Unauthorized." });
+  if (!secret) return res.status(503).json({ error: "Reminders aren't set up yet." });
+  if (req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "Unauthorized." });
 
   // Only the evening before a session day, so an early or repeated call can't spam anyone.
   const { minutes } = easternNow();

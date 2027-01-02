@@ -3,7 +3,7 @@
 //   POST /api/reminders { on: boolean } (Bearer token) -> { on: boolean }
 //   GET  /api/reminders?unsubscribe=<token>            -> small confirmation page
 //   POST /api/reminders?unsubscribe=<token>            -> one-click unsubscribe (mail apps)
-import { verifyMember, db, SITE } from "../lib/server.js";
+import { verifyMember, db, SITE } from "./_lib/server.js";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
